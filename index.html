@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Chi Tiêu Sinh Viên</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ==================== 0. TRANG GIỚI THIỆU (MỞ ĐẦU TIÊN) ==================== -->
+<div id="landingSection" class="min-vh-100 d-flex flex-column bg-white">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary d-flex align-items-center fs-5" href="#">
+                <span class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center me-2" style="width: 36px; height: 36px;">
+                    <i class="bi bi-wallet2 fs-5"></i>
+                </span>
+                Quản Lý Chi Tiêu Sinh Viên
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <button id="landingLoginBtn" onclick="enterAuthPage('login')" class="btn btn-outline-primary fw-semibold px-3 rounded-3">
+                    Đăng Nhập
+                </button>
+                <button id="landingRegisterBtn" onclick="enterAuthPage('register')" class="btn btn-primary fw-semibold px-3 rounded-3">
+                    Đăng Ký
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="py-5" style="background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%);">
+        <div class="container py-lg-4">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3 fw-semibold">
+                        <i class="bi bi-mortarboard-fill me-1"></i> Quản Lý Chi Tiêu Sinh Viên
+                    </span>
+                    <h1 class="display-5 fw-bold text-dark mb-3" style="line-height: 1.2;">
+                        Quản Lý Chi Tiêu <span class="text-primary">Thông Minh Cho Sinh Viên</span>
+                    </h1>
+                    <p class="text-secondary mb-4" style="font-size: 1.05rem; line-height: 1.65;">
+                        Theo dõi thu nhập, chi tiêu hằng ngày, số dư đa nguồn ví, sổ nợ nhóm và mục tiêu tiết kiệm một cách gọn gàng, rõ ràng ngay trên trình duyệt.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <button id="landingHeroBtn" onclick="enterAuthPage('login')" class="btn btn-primary btn-lg px-4 fw-bold rounded-3 shadow-sm">
+                            <i class="bi bi-arrow-right-circle me-2"></i> Bắt Đầu Ngay
+                        </button>
+                        <button onclick="enterAuthPage('register')" class="btn btn-outline-secondary btn-lg px-4 fw-semibold rounded-3 bg-white">
+                            Tạo Tài Khoản Sinh Viên
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80"
+                             alt="Sinh viên đại học quản lý tài chính và học tập"
+                             class="w-100 object-fit-cover"
+                             style="height: 320px;"
+                             onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=80'">
+                        <div class="card-body bg-white p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold text-dark small">Chủ động tài chính từ giảng đường</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">Phù hợp quản lý tiền trọ, ăn uống, học tập & làm thêm</div>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">Sinh Viên</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <footer class="bg-light border-top py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center small text-muted">
+            <span><strong class="text-dark">Quản Lý Chi Tiêu Sinh Viên</strong></span>
+            <button onclick="enterAuthPage('login')" class="btn btn-sm btn-primary rounded-3">Đăng nhập hệ thống →</button>
+        </div>
+    </footer>
+</div>
+
+<!-- ==================== 1. GIAO DIỆN ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
+<div id="authSection" class="container min-vh-100 d-none align-items-center justify-content-center py-4">
+    <div class="card shadow border-0 rounded-4 overflow-hidden" style="max-width: 410px; width: 100%;">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button type="button" onclick="backToLandingPage()" class="btn btn-link text-decoration-none p-0 small text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Trang giới thiệu
+                </button>
+                <span class="fw-bold text-primary"><i class="bi bi-wallet2 me-1"></i>Chi Tiêu Sinh Viên</span>
+            </div>
+
+            <div class="text-center mb-3">
+                <h5 class="fw-bold mb-1">Đăng Nhập Sinh Viên</h5>
+                <p class="small text-muted mb-0">Quản lý chi tiêu sinh viên</p>
+            </div>
+
+            <div class="mb-3 d-flex justify-content-center">
+                <div id="g_id_onload"
+                     data-client_id="1032639711103-0e47eb6cnsn56b5q2o9f240343n0k2t3.apps.googleusercontent.com"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleGoogleCredentialResponse"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin"
+                     data-type="standard"
+                     data-shape="rectangular"
+                     data-theme="outline"
+                     data-text="signin_with"
+                     data-size="large"
+                     data-logo_alignment="left"
+                     data-width="340">
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center my-3">
+                <hr class="flex-grow-1 text-muted">
+                <span class="px-2 small text-muted">hoặc</span>
+                <hr class="flex-grow-1 text-muted">
+            </div>
+
+            <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold rounded-3 py-1" id="login-tab-btn" data-bs-toggle="pill" data-bs-target="#login-pane" type="button">Đăng Nhập</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold rounded-3 py-1" id="register-tab-btn" data-bs-toggle="pill" data-bs-target="#register-pane" type="button">Đăng Ký</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="login-pane">
+                    <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Tên đăng nhập</label>
+                            <input type="text" id="loginUsername" class="form-control" placeholder="Nhập username..." autocomplete="off" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Mật khẩu</label>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3">
+                            Đăng Nhập
+                        </button>
+                    </form>
+                </div>
+
+                <div class="tab-pane fade" id="register-pane">
+                    <form id="registerForm" onsubmit="handleRegister(event)" autocomplete="off">
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold small">Họ và tên sinh viên</label>
+                            <input type="text" id="regFullName" class="form-control" placeholder="VD: Lê Thanh Sang" autocomplete="off" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold small">Tên đăng nhập</label>
+                            <input type="text" id="regUsername" class="form-control" placeholder="Viết liền không dấu..." autocomplete="off" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold small">Mật khẩu</label>
+                            <input type="password" id="regPassword" class="form-control" placeholder="Tối thiểu 4 ký tự..." minlength="4" autocomplete="new-password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Xác nhận mật khẩu</label>
+                            <input type="password" id="regConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu..." autocomplete="new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-3">
+                            Tạo Tài Khoản
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 2. GIAO DIỆN CHÍNH (SIDEBAR TRÁI + FOOTER TRÀN NGANG) ==================== -->
+<div id="appSection" class="d-none">
+    <div class="container-fluid px-0">
+        <div class="row g-0 min-vh-100">
+            <!-- CỘT TRÁI: TIÊU ĐỀ DỌC + ẢNH SINH VIÊN ĐẠI HỌC + MENU -->
+            <aside class="col-lg-3 col-xl-2 bg-white border-end p-3 d-flex flex-column justify-content-between sidebar-panel">
+                <div>
+                    <!-- Tiêu đề & mô tả web chi tiêu cá nhân sinh viên -->
+                    <div class="pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 36px; height: 36px;">
+                                <i class="bi bi-wallet2 fs-5"></i>
+                            </span>
+                            <span class="fw-bold text-primary" style="font-size: 0.95rem; line-height: 1.25;">
+                                Quản Lý Chi Tiêu Sinh Viên
+                            </span>
+                        </div>
+                        <p class="text-muted mb-0 mt-1" style="font-size: 0.78rem; line-height: 1.4;">
+                            Quản lý thu chi, nguồn ví, sổ nợ và mục tiêu tích lũy hằng ngày.
+                        </p>
+                    </div>
+
+                    <!-- Ảnh sinh viên Đại học -->
+                    <div class="mb-3 rounded-4 overflow-hidden border position-relative">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=700&q=80"
+                             alt="Sinh viên Đại học"
+                             class="w-100 object-fit-cover"
+                             style="height: 128px;"
+                             onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=700&q=80'">
+                        <div class="p-2 bg-light border-top">
+                            <div class="fw-bold text-dark" style="font-size: 0.78rem;">
+                                <i class="bi bi-mortarboard-fill text-primary me-1"></i> Sinh Viên Đại Học
+                            </div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Chi tiêu hợp lý • Tích lũy bền vững</div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin người dùng đang đăng nhập -->
+                    <div class="d-flex align-items-center gap-2 p-2 rounded-3 bg-light border mb-3">
+                        <img id="navUserAvatarImg" src="" alt="Avatar" onclick="openAvatarPreview()" title="Xem ảnh đại diện" class="rounded-circle object-fit-cover d-none" style="width: 32px; height: 32px; cursor: pointer;">
+                        <i id="navUserAvatarIcon" class="bi bi-person-circle text-primary fs-4"></i>
+                        <div class="overflow-hidden">
+                            <div class="text-muted" style="font-size: 0.7rem;">Đang sử dụng</div>
+                            <div class="fw-bold text-dark small text-truncate" id="currentUserDisplay">Sinh Viên</div>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách tab điều hướng dọc xuống phía trái -->
+                    <ul class="nav nav-pills flex-column gap-1" id="mainTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-semibold w-100 text-start py-2 px-3 small" data-bs-toggle="tab" data-bs-target="#tab-dashboard" type="button">
+                                <i class="bi bi-grid-1x2 me-2"></i> Tổng Quan
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold w-100 text-start py-2 px-3 small" data-bs-toggle="tab" data-bs-target="#tab-goals" type="button">
+                                <i class="bi bi-piggy-bank me-2"></i> Tiết Kiệm
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold w-100 text-start py-2 px-3 small" data-bs-toggle="tab" data-bs-target="#tab-debts" type="button">
+                                <i class="bi bi-people me-2"></i> Sổ Nợ
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold w-100 text-start py-2 px-3 small" data-bs-toggle="tab" data-bs-target="#tab-recurring" type="button">
+                                <i class="bi bi-calendar-check me-2"></i> Định Kỳ
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold w-100 text-start py-2 px-3 small" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button">
+                                <i class="bi bi-pie-chart me-2"></i> Báo Cáo
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold w-100 text-start py-2 px-3 small" data-bs-toggle="tab" data-bs-target="#tab-profile" type="button">
+                                <i class="bi bi-person-vcard me-2"></i> Hồ Sơ
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Chân sidebar: Về trang giới thiệu & Đăng xuất -->
+                <div class="pt-3 mt-4 border-top d-grid gap-2">
+                    <button onclick="showLandingFromApp()" class="btn btn-light border btn-sm text-secondary fw-semibold">
+                        <i class="bi bi-house-door me-1"></i> Trang giới thiệu
+                    </button>
+                    <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm fw-semibold">
+                        <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CỘT PHẢI: NỘI DUNG CHÍNH -->
+            <main class="col-lg-9 col-xl-10 p-3 p-md-4">
+                <div id="globalAlertContainer"></div>
+
+                <div class="tab-content">
+                    <!-- ==================== TAB 1: TỔNG QUAN & THU CHI ==================== -->
+                    <div class="tab-pane fade show active" id="tab-dashboard">
+                        <!-- Hero Banner Chuyển Cảnh Mờ Dần Toàn Chiều Ngang -->
+                        <div id="studentHeroCarousel" class="carousel slide carousel-fade mb-3 rounded-4 overflow-hidden shadow-sm border" data-bs-ride="carousel" data-bs-interval="4500">
+                            <div class="carousel-indicators mb-1">
+                                <button type="button" data-bs-target="#studentHeroCarousel" data-bs-slide-to="0" class="active"></button>
+                                <button type="button" data-bs-target="#studentHeroCarousel" data-bs-slide-to="1"></button>
+                                <button type="button" data-bs-target="#studentHeroCarousel" data-bs-slide-to="2"></button>
+                            </div>
+                            <div class="carousel-inner">
+                                <div class="carousel-item active position-relative" style="height: 135px;">
+                                    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80"
+                                         class="w-100 h-100 object-fit-cover" alt="Sinh viên đại học"
+                                         onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80'">
+                                    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center px-4"
+                                         style="background: linear-gradient(90deg, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.45) 55%, rgba(15, 23, 42, 0.15) 100%);">
+                                        <div class="text-white">
+                                            <span class="badge bg-primary mb-1">Tài Chính Sinh Viên</span>
+                                            <h5 class="fw-bold mb-1">Chủ động tài chính từ giảng đường Đại học</h5>
+                                            <p class="small mb-0 opacity-75">Theo dõi thu chi hằng ngày • Kiểm soát hạn mức an toàn</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="carousel-item position-relative" style="height: 135px;">
+                                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
+                                         class="w-100 h-100 object-fit-cover" alt="Làm việc nhóm sinh viên"
+                                         onerror="this.src='https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80'">
+                                    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center px-4"
+                                         style="background: linear-gradient(90deg, rgba(30, 58, 138, 0.85) 0%, rgba(30, 58, 138, 0.45) 55%, rgba(30, 58, 138, 0.15) 100%);">
+                                        <div class="text-white">
+                                            <span class="badge bg-info text-dark mb-1">Sổ Nợ & Chia Tiền Nhóm</span>
+                                            <h5 class="fw-bold mb-1">Minh bạch mọi khoản chi tiêu cùng bạn bè</h5>
+                                            <p class="small mb-0 opacity-75">Ghi nhớ vay mượn rõ ràng, tất toán tự động cập nhật ví</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="carousel-item position-relative" style="height: 135px;">
+                                    <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80"
+                                         class="w-100 h-100 object-fit-cover" alt="Mục tiêu tiết kiệm"
+                                         onerror="this.src='https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80'">
+                                    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center px-4"
+                                         style="background: linear-gradient(90deg, rgba(6, 78, 59, 0.85) 0%, rgba(6, 78, 59, 0.45) 55%, rgba(6, 78, 59, 0.15) 100%);">
+                                        <div class="text-white">
+                                            <span class="badge bg-success mb-1">Heo Đất Mục Tiêu</span>
+                                            <h5 class="fw-bold mb-1">Tích lũy từng khoản nhỏ cho dự định lớn</h5>
+                                            <p class="small mb-0 opacity-75">Học phí, laptop mới hay chuyến du lịch cùng lớp</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6 col-xl-3">
+                                <div class="card border h-100 text-white" style="background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); border: none !important;">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="small d-flex justify-content-between opacity-75">
+                                            <span>Số dư hiện tại</span>
+                                            <i class="bi bi-wallet2"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-white mb-0 mt-1" id="statBalance">0 ₫</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card border h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="text-muted small d-flex justify-content-between">
+                                            <span>Tổng thu nhập</span>
+                                            <i class="bi bi-arrow-down-left-circle text-success"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-success mb-0 mt-1" id="statIncome">0 ₫</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card border h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="text-muted small d-flex justify-content-between">
+                                            <span>Tổng chi tiêu</span>
+                                            <i class="bi bi-arrow-up-right-circle text-danger"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-danger mb-0 mt-1" id="statExpense">0 ₫</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card border h-100">
+                                    <div class="card-body py-2 px-3">
+                                        <div class="d-flex justify-content-between align-items-center small text-muted">
+                                            <span>Hạn mức: <strong id="budgetPercentText" class="text-dark">0%</strong></span>
+                                            <button class="btn btn-link btn-sm p-0 text-decoration-none" onclick="changeBudgetLimit()" title="Sửa hạn mức">
+                                                <i class="bi bi-pencil-square"></i> Sửa
+                                            </button>
+                                        </div>
+                                        <div class="progress my-1" style="height: 8px;">
+                                            <div id="totalBudgetProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                            <strong id="budgetSpentVal" class="text-dark">0 ₫</strong> / <span id="budgetCapsText">5.000.000 ₫</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thanh 3 nguồn ví -->
+                        <div class="card border mb-3">
+                            <div class="card-body py-2 px-3">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-3 col-6">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-success-subtle text-success p-2"><i class="bi bi-cash"></i></span>
+                                            <div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">Tiền mặt</div>
+                                                <div class="fw-bold small text-dark" id="walletCashBalance">0 ₫</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-primary-subtle text-primary p-2"><i class="bi bi-bank"></i></span>
+                                            <div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">Ngân hàng</div>
+                                                <div class="fw-bold small text-dark" id="walletBankBalance">0 ₫</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-danger-subtle text-danger p-2"><i class="bi bi-phone"></i></span>
+                                            <div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">Ví điện tử</div>
+                                                <div class="fw-bold small text-dark" id="walletEwalletBalance">0 ₫</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6 text-md-end">
+                                        <button class="btn btn-outline-primary btn-sm rounded-3 w-100 w-md-auto" data-bs-toggle="modal" data-bs-target="#transferWalletModal">
+                                            <i class="bi bi-arrow-left-right me-1"></i> Chuyển ví
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form nhập nhanh & Lịch sử giao dịch -->
+                        <div class="row g-3">
+                            <div class="col-lg-4">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        <i class="bi bi-plus-circle text-primary me-1"></i> Thêm Giao Dịch
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <form id="transactionForm" onsubmit="handleSaveTransaction(event)">
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold mb-1">Loại</label>
+                                                    <select id="transType" class="form-select form-select-sm" onchange="renderCategoryOptions()" required>
+                                                        <option value="expense">Chi tiêu (-)</option>
+                                                        <option value="income">Thu nhập (+)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold mb-1">Nguồn ví</label>
+                                                    <select id="transWallet" class="form-select form-select-sm" required>
+                                                        <option value="cash">Tiền mặt</option>
+                                                        <option value="bank">Ngân hàng</option>
+                                                        <option value="ewallet">Ví điện tử</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Danh mục</label>
+                                                <select id="transCategory" class="form-select form-select-sm" required>
+                                                    <option value="">-- Đang tải --</option>
+                                                </select>
+                                            </div>
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold mb-1">Số tiền (₫)</label>
+                                                    <input type="number" id="transAmount" class="form-control form-control-sm" placeholder="VD: 35000" min="1000" step="500" required>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold mb-1">Ngày</label>
+                                                    <input type="date" id="transDate" class="form-control form-control-sm" required>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold mb-1">Ghi chú</label>
+                                                <input type="text" id="transNote" class="form-control form-control-sm" placeholder="VD: Ăn trưa, Tiền làm thêm...">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary btn-sm w-100 py-2 fw-semibold">
+                                                <i class="bi bi-check2-circle me-1"></i> Lưu Giao Dịch
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-8">
+                                <div class="card border">
+                                    <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold small text-uppercase text-secondary"><i class="bi bi-clock-history text-primary me-1"></i> Lịch Sử Giao Dịch</span>
+                                        <button onclick="exportTransactionsToCSV()" class="btn btn-outline-success btn-sm py-0 px-2 small">
+                                            <i class="bi bi-file-earmark-excel me-1"></i> Xuất CSV
+                                        </button>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-4">
+                                                <input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="Tìm ghi chú, danh mục..." oninput="renderTransactionTable()">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <select id="filterType" class="form-select form-select-sm" onchange="updateFilterCategoryOptions(); renderTransactionTable()">
+                                                    <option value="all">Tất cả</option>
+                                                    <option value="expense">Chi</option>
+                                                    <option value="income">Thu</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <select id="filterCategory" class="form-select form-select-sm" onchange="renderTransactionTable()">
+                                                    <option value="all">Mọi danh mục</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <input type="month" id="filterMonth" class="form-control form-control-sm" onchange="renderTransactionTable()">
+                                            </div>
+                                            <div class="col-md-1 d-grid">
+                                                <button type="button" class="btn btn-light border btn-sm" onclick="resetTransactionFilters()" title="Đặt lại">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div id="filteredSummaryBar" class="d-flex justify-content-between align-items-center small text-muted mb-2"></div>
+
+                                        <div class="table-responsive" style="max-height: 360px;">
+                                            <table class="table table-hover align-middle mb-0 table-sm">
+                                                <thead class="table-light sticky-top">
+                                                    <tr>
+                                                        <th>Ngày</th>
+                                                        <th>Danh mục & Ví</th>
+                                                        <th>Ghi chú</th>
+                                                        <th class="text-end">Số tiền</th>
+                                                        <th class="text-center">Sửa/Xóa</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="transactionTableBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== TAB 2: MỤC TIÊU TIẾT KIỆM ==================== -->
+                    <div class="tab-pane fade" id="tab-goals">
+                        <div class="row g-3">
+                            <div class="col-lg-4">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        <i class="bi bi-plus-circle text-success me-1"></i> Tạo Mục Tiêu Mới
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <form id="goalForm" onsubmit="handleCreateGoal(event)">
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Tên mục tiêu</label>
+                                                <input type="text" id="goalTitle" class="form-control form-control-sm" placeholder="VD: Mua Laptop, Đóng học phí..." required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Số tiền mục tiêu (₫)</label>
+                                                <input type="number" id="goalTargetAmount" class="form-control form-control-sm" placeholder="VD: 15000000" min="10000" step="10000" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Đã có ban đầu (₫)</label>
+                                                <input type="number" id="goalInitialAmount" class="form-control form-control-sm" value="0" min="0" step="10000">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold mb-1">Hạn hoàn thành</label>
+                                                <input type="date" id="goalDeadline" class="form-control form-control-sm">
+                                            </div>
+                                            <button type="submit" class="btn btn-success btn-sm w-100 py-2 fw-semibold">
+                                                Tạo Heo Đất
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-8">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 d-flex justify-content-between align-items-center small text-uppercase text-secondary">
+                                        <span><i class="bi bi-trophy text-warning me-1"></i> Danh Sách Mục Tiêu</span>
+                                        <span class="badge bg-primary-subtle text-primary" id="goalsCountBadge">0 mục tiêu</span>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div id="goalsListContainer" class="row g-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ==================== TAB 3: SỔ NỢ & CHIA TIỀN ==================== -->
+                    <div class="tab-pane fade" id="tab-debts">
+                        <div id="debtReminderContainer"></div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="card border">
+                                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                                        <span class="small text-muted">Bạn bè đang nợ mình (Phải thu)</span>
+                                        <h5 class="fw-bold text-success mb-0" id="totalLendAmount">0 ₫</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border">
+                                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                                        <span class="small text-muted">Mình đang mượn (Phải trả)</span>
+                                        <h5 class="fw-bold text-danger mb-0" id="totalBorrowAmount">0 ₫</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-4">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        <i class="bi bi-journal-plus text-primary me-1"></i> Ghi Sổ Vay / Mượn
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <form id="debtForm" onsubmit="handleCreateDebt(event)">
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Phân loại</label>
+                                                <select id="debtType" class="form-select form-select-sm" required>
+                                                    <option value="lend">Cho bạn mượn (Bạn nợ mình)</option>
+                                                    <option value="borrow">Mình đi mượn (Mình nợ bạn)</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Tên người liên quan</label>
+                                                <input type="text" id="debtPersonName" class="form-control form-control-sm" placeholder="VD: Minh, Lan..." required>
+                                            </div>
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold mb-1">Số tiền (₫)</label>
+                                                    <input type="number" id="debtAmount" class="form-control form-control-sm" placeholder="50000" min="1000" step="1000" required>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold mb-1">Hạn trả</label>
+                                                    <input type="date" id="debtDueDate" class="form-control form-control-sm">
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold mb-1">Nội dung</label>
+                                                <input type="text" id="debtNote" class="form-control form-control-sm" placeholder="VD: Chia tiền ăn nhóm...">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary btn-sm w-100 py-2 fw-semibold">
+                                                Lưu Vào Sổ Nợ
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-8">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 d-flex justify-content-between align-items-center small">
+                                        <span class="text-uppercase text-secondary"><i class="bi bi-list-check text-primary me-1"></i> Danh Sách Khoản Nợ</span>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input" type="checkbox" id="syncDebtToTx" checked>
+                                            <label class="form-check-label text-muted fw-normal" for="syncDebtToTx">Ghi Thu/Chi khi tất toán</label>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle mb-0 table-sm">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Loại</th>
+                                                        <th>Đối tượng</th>
+                                                        <th>Nội dung & Hạn</th>
+                                                        <th class="text-end">Số tiền</th>
+                                                        <th class="text-center">Trạng thái</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="debtsTableBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== TAB 4: CHI TIÊU ĐỊNH KỲ ==================== -->
+                    <div class="tab-pane fade" id="tab-recurring">
+                        <div id="recurringReminderContainer"></div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-4">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        <i class="bi bi-alarm text-warning me-1"></i> Thêm Khoản Định Kỳ
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <form id="recurringForm" onsubmit="handleCreateRecurring(event)">
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Tên khoản chi</label>
+                                                <input type="text" id="recTitle" class="form-control form-control-sm" placeholder="VD: Tiền trọ, Cước 4G..." required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold mb-1">Danh mục</label>
+                                                <select id="recCategory" class="form-select form-select-sm" required>
+                                                    <option value="">-- Chọn danh mục --</option>
+                                                </select>
+                                            </div>
+                                            <div class="row g-2 mb-3">
+                                                <div class="col-7">
+                                                    <label class="form-label small fw-semibold mb-1">Số tiền (₫)</label>
+                                                    <input type="number" id="recAmount" class="form-control form-control-sm" placeholder="1500000" min="1000" step="1000" required>
+                                                </div>
+                                                <div class="col-5">
+                                                    <label class="form-label small fw-semibold mb-1">Ngày hạn (1-31)</label>
+                                                    <input type="number" id="recDueDay" class="form-control form-control-sm" placeholder="5" min="1" max="31" required>
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-warning btn-sm w-100 py-2 fw-bold text-dark">
+                                                Lưu Lịch Nhắc
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-8">
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 d-flex justify-content-between align-items-center small">
+                                        <span class="text-uppercase text-secondary"><i class="bi bi-calendar2-week text-primary me-1"></i> Hóa Đơn Cố Định</span>
+                                        <span class="badge bg-info-subtle text-info" id="currentMonthLabel">Tháng hiện tại</span>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle mb-0 table-sm">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Ngày</th>
+                                                        <th>Khoản chi</th>
+                                                        <th>Danh mục</th>
+                                                        <th class="text-end">Số tiền</th>
+                                                        <th class="text-center">Thanh toán</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="recurringTableBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== TAB 5: BÁO CÁO BIỂU ĐỒ ==================== -->
+                    <div class="tab-pane fade" id="tab-reports">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="card border h-100">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        <i class="bi bi-pie-chart-fill text-primary me-1"></i> Cơ Cấu Chi Tiêu
+                                    </div>
+                                    <div class="card-body d-flex justify-content-center align-items-center">
+                                        <div style="max-width: 300px; width: 100%;">
+                                            <canvas id="categoryChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border h-100">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        <i class="bi bi-bar-chart-fill text-primary me-1"></i> Thu Nhập vs Chi Tiêu
+                                    </div>
+                                    <div class="card-body d-flex justify-content-center align-items-center">
+                                        <canvas id="compareChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border">
+                            <div class="card-header bg-white fw-bold py-2 px-3 d-flex justify-content-between align-items-center small">
+                                <span class="text-uppercase text-secondary"><i class="bi bi-graph-up-arrow text-primary me-1"></i> Xu Hướng 6 Tháng Gần Nhất</span>
+                                <button onclick="exportTransactionsToCSV()" class="btn btn-outline-success btn-sm py-0 px-2">
+                                    <i class="bi bi-download me-1"></i> Tải CSV
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div style="height: 240px;">
+                                    <canvas id="monthlyTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== TAB 6: HỒ SƠ CÁ NHÂN ==================== -->
+                    <div class="tab-pane fade" id="tab-profile">
+                        <div class="row g-3">
+                            <div class="col-lg-4">
+                                <div class="card border text-center p-3 mb-3">
+                                    <div class="position-relative mx-auto mb-2" style="width: 96px; height: 96px;">
+                                        <input type="file" id="avatarFileInput" accept="image/*" class="d-none" onchange="handleAvatarChange(event)">
+                                        <div onclick="openAvatarPreview()"
+                                             title="Bấm để xem ảnh đại diện"
+                                             style="width: 96px; height: 96px; cursor: pointer; border: 2px solid #e2e8f0;"
+                                             class="rounded-circle overflow-hidden position-relative d-flex align-items-center justify-content-center bg-primary text-white fw-bold">
+                                            <span id="profileAvatarInitial" style="font-size: 2rem;">SV</span>
+                                            <img id="profileAvatarImg" src="" alt="Avatar" class="w-100 h-100 object-fit-cover d-none">
+                                        </div>
+                                        <button type="button"
+                                                onclick="document.getElementById('avatarFileInput').click()"
+                                                class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 shadow-sm"
+                                                style="width: 30px; height: 30px; padding: 0;"
+                                                title="Đổi ảnh đại diện">
+                                            <i class="bi bi-camera-fill small"></i>
+                                        </button>
+                                    </div>
+
+                                    <div id="removeAvatarBtnWrap" class="mb-2 d-none">
+                                        <button type="button" onclick="handleRemoveAvatar()" class="btn btn-link text-danger btn-sm p-0 text-decoration-none" style="font-size: 0.78rem;">
+                                            Xóa ảnh đại diện
+                                        </button>
+                                    </div>
+
+                                    <h6 class="fw-bold mb-0" id="profileCardName">Tên Sinh Viên</h6>
+                                    <p class="text-muted small mb-2" id="profileCardUsername">@username</p>
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary-subtle text-primary rounded-pill" id="profileAccountBadge">Tài khoản Sinh viên</span>
+                                    </div>
+
+                                    <div class="bg-light p-2 rounded-3 mb-2 text-start">
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span class="text-muted">Hoàn thiện hồ sơ:</span>
+                                            <strong class="text-primary" id="profileCompletenessText">0%</strong>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div id="profileCompletenessBar" class="progress-bar bg-primary" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-start small border-top pt-2">
+                                        <div class="d-flex justify-content-between py-1">
+                                            <span class="text-muted">MSSV:</span>
+                                            <strong id="profileCardMssv">Chưa cập nhật</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between py-1">
+                                            <span class="text-muted">Ngành / Lớp:</span>
+                                            <strong id="profileCardMajor">Chưa cập nhật</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between py-1">
+                                            <span class="text-muted">Trường:</span>
+                                            <strong id="profileCardUni">Chưa cập nhật</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between py-1">
+                                            <span class="text-muted">Giao dịch:</span>
+                                            <strong id="profileTotalTrans" class="text-primary">0</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between py-1">
+                                            <span class="text-muted">Hạn mức tháng:</span>
+                                            <strong id="profileBudgetCap" class="text-danger">5.000.000 ₫</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card border p-3">
+                                    <h6 class="fw-bold small text-uppercase text-secondary mb-2">Dữ Liệu Tài Khoản</h6>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" onclick="exportAllUserDataJSON()" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-download me-1"></i> Sao Lưu JSON
+                                        </button>
+                                        <button type="button" onclick="exportTransactionsToCSV()" class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-file-earmark-excel me-1"></i> Xuất CSV
+                                        </button>
+                                        <button type="button" onclick="handleResetAllTransactions()" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash3 me-1"></i> Xóa Dữ Liệu Thu Chi
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-8">
+                                <div class="card border mb-3">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        Thông Tin Sinh Viên
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <form id="profileForm" onsubmit="handleUpdateProfile(event)">
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">Họ và tên <span class="text-danger">*</span></label>
+                                                    <input type="text" id="profFullName" class="form-control form-control-sm" required>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">Mã số sinh viên</label>
+                                                    <input type="text" id="profStudentId" class="form-control form-control-sm" placeholder="VD: 110123167">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">Ngày sinh</label>
+                                                    <input type="date" id="profDob" class="form-control form-control-sm">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">Số điện thoại</label>
+                                                    <input type="tel" id="profPhone" class="form-control form-control-sm" placeholder="0326903276">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">Email</label>
+                                                    <input type="email" id="profEmail" class="form-control form-control-sm" placeholder="110123167@st.tvu.edu.vn">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">Ngành / Lớp</label>
+                                                    <input type="text" id="profMajor" class="form-control form-control-sm" placeholder="VD: CNTT - DA23TT">
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label small fw-semibold mb-1">Trường học</label>
+                                                    <input type="text" id="profUniversity" class="form-control form-control-sm" placeholder="VD: Trường Đại học Trà Vinh">
+                                                </div>
+                                            </div>
+                                            <div class="mt-3 d-flex justify-content-end gap-2">
+                                                <button type="button" onclick="populateProfileUI()" class="btn btn-light border btn-sm">Hoàn tác</button>
+                                                <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold">Lưu Thay Đổi</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <div class="card border mb-3">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        Hạn Mức Chi Tiêu Tháng
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 align-items-end">
+                                            <div class="col-md-8">
+                                                <label class="form-label small fw-semibold mb-1">Số tiền tối đa mỗi tháng (₫)</label>
+                                                <input type="number" id="profMonthlyBudgetInput" class="form-control form-control-sm" min="100000" step="100000">
+                                            </div>
+                                            <div class="col-md-4 d-grid">
+                                                <button type="button" onclick="saveProfileBudgetLimit()" class="btn btn-success btn-sm fw-semibold">Cập Nhật</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card border">
+                                    <div class="card-header bg-white fw-bold py-2 px-3 small text-uppercase text-secondary">
+                                        Đổi Mật Khẩu
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <form id="changePasswordForm" onsubmit="handleChangePassword(event)" autocomplete="off">
+                                            <div class="row g-2">
+                                                <div class="col-md-4" id="currentPasswordCol">
+                                                    <label class="form-label small fw-semibold mb-1">Mật khẩu cũ</label>
+                                                    <input type="password" id="profCurrentPass" class="form-control form-control-sm" autocomplete="new-password">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small fw-semibold mb-1">Mật khẩu mới</label>
+                                                    <input type="password" id="profNewPass" class="form-control form-control-sm" minlength="4" autocomplete="new-password" required>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small fw-semibold mb-1">Nhập lại mật khẩu</label>
+                                                    <input type="password" id="profConfirmPass" class="form-control form-control-sm" minlength="4" autocomplete="new-password" required>
+                                                </div>
+                                            </div>
+                                            <div class="mt-2 d-flex justify-content-between align-items-center">
+                                                <small class="text-muted" id="passwordHintText">Tối thiểu 4 ký tự.</small>
+                                                <button type="submit" class="btn btn-warning btn-sm px-3 fw-semibold text-dark">Đổi Mật Khẩu</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ==================== FOOTER TRÀN NGANG TOÀN MÀN HÌNH ==================== -->
+        <footer class="sfinances-footer text-white overflow-hidden">
+            <div class="container-fluid px-4 px-lg-5 py-4 py-lg-5">
+                <div class="row g-4">
+                    <!-- Cột trái: Thương hiệu & Liên hệ nhanh -->
+                    <div class="col-lg-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="footer-brand-badge d-inline-flex align-items-center justify-content-center rounded-3">
+                                <i class="bi bi-wallet2 fs-5 text-white"></i>
+                            </span>
+                            <span class="fw-bold fs-5 tracking-tight">Quản Lý Chi Tiêu Sinh Viên</span>
+                        </div>
+                        <p class="footer-desc small mb-3">
+                            Hệ thống hỗ trợ quản lý chi tiêu cá nhân dành cho sinh viên — theo dõi nguồn ví, cảnh báo hạn mức, sổ nợ nhóm và mục tiêu tiết kiệm rõ ràng mỗi ngày.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <a href="tel:0326903276" class="footer-pill-btn text-decoration-none small">
+                                <i class="bi bi-telephone-fill text-info me-1"></i> 0326903276
+                            </a>
+                            <button type="button" onclick="switchTabFromFooter('#tab-profile')" class="footer-pill-btn small">
+                                <i class="bi bi-chat-dots-fill text-warning me-1"></i> Góp ý
+                            </button>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <a href="mailto:110123167@st.tvu.edu.vn" class="footer-pill-btn text-decoration-none small">
+                                <i class="bi bi-envelope-fill text-primary me-1"></i> 110123167@st.tvu.edu.vn
+                            </a>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" onclick="showLandingFromApp()" class="footer-pill-btn small">
+                                <i class="bi bi-info-circle-fill text-info me-1"></i> Giới thiệu
+                            </button>
+                            <button type="button" onclick="switchTabFromFooter('#tab-reports')" class="footer-pill-btn small">
+                                <i class="bi bi-bar-chart-line-fill text-success me-1"></i> Thống kê
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Cột chức năng bên phải -->
+                    <div class="col-sm-6 col-lg-2">
+                        <div class="footer-col-title">THU CHI & VÍ</div>
+                        <ul class="list-unstyled footer-links small mb-0">
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-dashboard')">Tổng quan thu chi</button></li>
+                            <li><button type="button" onclick="openWalletModalFromFooter()">Chuyển giữa các ví</button></li>
+                            <li><button type="button" onclick="exportTransactionsToCSV()">Xuất báo cáo CSV</button></li>
+                            <li><button type="button" onclick="changeBudgetLimit()">Đặt hạn mức tháng</button></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <div class="footer-col-title">TIẾT KIỆM</div>
+                        <ul class="list-unstyled footer-links small mb-0">
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-goals')">Heo đất mục tiêu</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-goals')">Quỹ học phí</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-goals')">Quỹ mua sắm</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-goals')">Kế hoạch tích lũy</button></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <div class="footer-col-title">CÔNG NỢ & LỊCH</div>
+                        <ul class="list-unstyled footer-links small mb-0">
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-debts')">Sổ nợ bạn bè</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-debts')">Chia tiền nhóm</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-recurring')">Chi tiêu định kỳ</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-recurring')">Nhắc hóa đơn trọ</button></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <div class="footer-col-title">HỆ THỐNG</div>
+                        <ul class="list-unstyled footer-links small mb-0">
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-reports')">Biểu đồ phân tích</button></li>
+                            <li><button type="button" onclick="switchTabFromFooter('#tab-profile')">Hồ sơ sinh viên</button></li>
+                            <li><button type="button" onclick="exportAllUserDataJSON()">Sao lưu JSON</button></li>
+                            <li><button type="button" onclick="handleLogout()">Đăng xuất</button></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh đáy Footer -->
+            <div class="footer-bottom px-4 px-lg-5 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <div>© 2026 <strong>Quản Lý Chi Tiêu Sinh Viên</strong></div>
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" onclick="switchTabFromFooter('#tab-dashboard')" class="footer-bottom-link">Tổng quan</button>
+                    <span>•</span>
+                    <button type="button" onclick="switchTabFromFooter('#tab-reports')" class="footer-bottom-link">Báo cáo</button>
+                    <span>•</span>
+                    <button type="button" onclick="scrollMainToTop()" class="footer-bottom-link fw-semibold">
+                        Lên đầu trang ↑
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- ==================== CÁC MODAL ==================== -->
+<div class="modal fade" id="avatarPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 bg-dark text-white">
+            <div class="modal-header border-secondary py-2">
+                <h6 class="modal-title fw-bold">Ảnh Đại Diện</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-3">
+                <img id="previewModalImg" src="" alt="Avatar" class="img-fluid rounded-3" style="max-height: 400px;">
+            </div>
+            <div class="modal-footer border-secondary justify-content-between py-2">
+                <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="bootstrap.Modal.getInstance(document.getElementById('avatarPreviewModal')).hide(); document.getElementById('avatarFileInput').click();">
+                    Đổi ảnh khác
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editTransactionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold">Chỉnh Sửa Giao Dịch</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editTransactionForm" onsubmit="handleUpdateTransaction(event)">
+                <div class="modal-body p-3">
+                    <input type="hidden" id="editTransId">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Loại</label>
+                            <select id="editTransType" class="form-select form-select-sm" onchange="renderEditCategoryOptions()" required>
+                                <option value="expense">Chi tiêu (-)</option>
+                                <option value="income">Thu nhập (+)</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Nguồn ví</label>
+                            <select id="editTransWallet" class="form-select form-select-sm" required>
+                                <option value="cash">Tiền mặt</option>
+                                <option value="bank">Ngân hàng</option>
+                                <option value="ewallet">Ví điện tử</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Danh mục</label>
+                        <select id="editTransCategory" class="form-select form-select-sm" required></select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Số tiền (₫)</label>
+                            <input type="number" id="editTransAmount" class="form-control form-control-sm" min="1000" step="500" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Ngày</label>
+                            <input type="date" id="editTransDate" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Ghi chú</label>
+                        <input type="text" id="editTransNote" class="form-control form-control-sm">
+                    </div>
+                </div>
+                <div class="modal-footer py-2 bg-light">
+                    <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold">Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="transferWalletModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header py-2">
+                <h6 class="modal-title fw-bold">Chuyển Tiền Giữa Các Ví</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="transferWalletForm" onsubmit="handleWalletTransfer(event)">
+                <div class="modal-body p-3">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Từ ví</label>
+                            <select id="transferFromWallet" class="form-select form-select-sm" required>
+                                <option value="bank">Ngân hàng</option>
+                                <option value="cash">Tiền mặt</option>
+                                <option value="ewallet">Ví điện tử</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Sang ví</label>
+                            <select id="transferToWallet" class="form-select form-select-sm" required>
+                                <option value="cash">Tiền mặt</option>
+                                <option value="ewallet">Ví điện tử</option>
+                                <option value="bank">Ngân hàng</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Số tiền (₫)</label>
+                            <input type="number" id="transferAmount" class="form-control form-control-sm" placeholder="500000" min="1000" step="1000" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Ngày</label>
+                            <input type="date" id="transferDate" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Ghi chú</label>
+                        <input type="text" id="transferNote" class="form-control form-control-sm" placeholder="VD: Rút tiền ATM">
+                    </div>
+                </div>
+                <div class="modal-footer py-2 bg-light">
+                    <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold">Xác Nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== NÚT CHAT VỚI AI GÓC DƯỚI BÊN PHẢI ==================== -->
+<div class="ai-chat-widget">
+    <div id="aiChatBox" class="card border-0 shadow-lg ai-chat-box d-none">
+        <div class="card-header text-white d-flex justify-content-between align-items-center py-2 px-3 ai-chat-header">
+            <div class="d-flex align-items-center gap-2">
+                <span class="bg-white text-primary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                    <i class="bi bi-robot fs-6"></i>
+                </span>
+                <div>
+                    <div class="fw-bold small lh-1">Trợ Lý Tài Chính AI</div>
+                    <small class="opacity-75" style="font-size: 0.7rem;">● Sẵn sàng tư vấn chi tiêu</small>
+                </div>
+            </div>
+            <button type="button" onclick="toggleAiChat()" class="btn btn-sm text-white p-0" title="Thu gọn">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div id="aiChatMessages" class="card-body p-3 ai-chat-messages">
+            <div class="ai-msg ai-msg-bot">
+                Chào bạn! Mình là <strong>Trợ lý Tài chính AI</strong>. Mình có thể phân tích số dư, hạn mức tháng, sổ nợ hoặc gợi ý tiết kiệm cho sinh viên dựa trên dữ liệu hiện tại của bạn. Bạn muốn hỏi gì nào?
+            </div>
+        </div>
+
+        <div class="px-2 py-1 bg-light border-top d-flex gap-1 overflow-x-auto ai-quick-prompts">
+            <button type="button" onclick="sendQuickAiPrompt('Phân tích tình hình thu chi của tôi')" class="btn btn-outline-primary btn-sm rounded-pill text-nowrap py-0 px-2" style="font-size: 0.72rem;">
+                Phân tích thu chi
+            </button>
+            <button type="button" onclick="sendQuickAiPrompt('Hạn mức tháng này còn an toàn không?')" class="btn btn-outline-primary btn-sm rounded-pill text-nowrap py-0 px-2" style="font-size: 0.72rem;">
+                Kiểm tra hạn mức
+            </button>
+            <button type="button" onclick="sendQuickAiPrompt('Mẹo tiết kiệm cho sinh viên')" class="btn btn-outline-primary btn-sm rounded-pill text-nowrap py-0 px-2" style="font-size: 0.72rem;">
+                Mẹo tiết kiệm
+            </button>
+        </div>
+
+        <form onsubmit="handleSendAiMessage(event)" class="card-footer bg-white p-2 d-flex gap-2">
+            <input type="text" id="aiChatInput" class="form-control form-control-sm rounded-pill" placeholder="Nhập câu hỏi cho AI..." autocomplete="off" required>
+            <button type="submit" class="btn btn-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;" title="Gửi">
+                <i class="bi bi-send-fill" style="font-size: 0.78rem;"></i>
+            </button>
+        </form>
+    </div>
+
+    <button type="button" id="aiChatToggleBtn" onclick="toggleAiChat()" class="btn btn-primary rounded-circle shadow-lg ai-chat-fab" title="Chat với Trợ lý AI">
+        <i class="bi bi-robot fs-4"></i>
+        <span class="ai-fab-badge">AI</span>
+    </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
